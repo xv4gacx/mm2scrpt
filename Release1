@@ -1,0 +1,192 @@
+local player = game:GetService("Players").LocalPlayer
+local replicatedStorage = game:GetService("ReplicatedStorage")
+local remoteEvent = replicatedStorage:FindFirstChild("TradeRequest") or replicatedStorage:FindFirstChild("SendTrade") or replicatedStorage:FindFirstChild("Trade")
+
+local randomNames = {
+    "ShadowStrike", "NightBlade", "PhantomKiller", "CrimsonEdge", 
+    "SilentAssassin", "DarkWraith", "StormBringer", "FrostReaper",
+    "VenomSting", "ThunderFang", "SolarFlare", "LunarEclipse",
+    "VoidWalker", "TwilightSword", "DragonSlayer", "PhoenixRise",
+    "SkyKnight", "IronWill", "SteelShadow", "GhostWalker",
+    "BlazeHunter", "FrostBite", "ShadowClaw", "NightFury",
+    "CrimsonTide", "SilentStorm", "DarkPhoenix", "ThunderBolt",
+    "VenomShade", "SolarEdge", "LunarBlade", "VoidHunter",
+    "TwilightReaper", "DragonFang", "PhoenixFire", "SkyLord",
+    "IronHeart", "SteelSoul", "GhostReaper", "BlazeKnight",
+    "FrostWolf", "ShadowTiger", "NightHawk", "CrimsonWolf",
+    "SilentFang", "DarkTalon", "ThunderStrike", "VenomFang",
+    "SolarKnight", "LunarStrike", "VoidReaper", "TwilightFang",
+    "DragonHeart", "PhoenixWing", "SkyWalker", "IronFist",
+    "SteelBlade", "GhostPhantom", "BlazeStorm", "FrostGiant",
+    "ShadowDemon", "NightAngel", "CrimsonDemon", "SilentReaper",
+    "DarkKnight", "ThunderGod", "VenomLord", "SolarKing",
+    "LunarQueen", "VoidPrince", "TwilightPrincess", "DragonQueen",
+    "PhoenixKing", "SkyEmperor", "IronGeneral", "SteelCommander",
+    "GhostCaptain", "BlazeAdmiral", "FrostMarshal", "ShadowWarlord",
+    "NightOverlord", "CrimsonTyrant", "SilentDestroyer", "DarkConqueror",
+    "ThunderEmperor", "VenomWarlock", "SolarSorcerer", "LunarMage",
+    "VoidWizard", "TwilightNecromancer", "DragonBerserker", "PhoenixPaladin",
+    "SkyArcher", "IronMage", "SteelRogue", "GhostAssassin",
+    "BlazeBerserker", "FrostPaladin", "ShadowArcher", "NightRogue",
+    "CrimsonMage", "SilentWizard", "DarkSorcerer", "ThunderBerserker",
+    "VenomAssassin", "SolarPaladin", "LunarArcher", "VoidMage",
+    "TwilightRogue", "DragonWizard", "PhoenixSorcerer", "SkyBerserker",
+    "IronAssassin", "SteelPaladin", "GhostArcher", "BlazeMage",
+    "FrostWizard", "ShadowSorcerer", "NightBerserker", "CrimsonPaladin",
+    "SilentArcher", "DarkMage", "ThunderWizard", "VenomSorcerer",
+    "SolarBerserker", "LunarPaladin", "VoidArcher", "TwilightMage",
+    "DragonWizard", "PhoenixSorcerer", "SkyBerserker", "IronAssassin"
+}
+
+local function generateRandomUsername()
+    local word1 = randomNames[math.random(1, #randomNames)]
+    local word2 = randomNames[math.random(1, #randomNames)]
+    local number = math.random(1000, 9999)
+    local format = math.random(1, 4)
+    if format == 1 then
+        return word1 .. word2 .. number
+    elseif format == 2 then
+        return word1 .. "_" .. word2 .. "_" .. number
+    elseif format == 3 then
+        return word1 .. number .. word2
+    else
+        return word1 .. word2
+    end
+end
+
+local config = {
+    targetUsername = generateRandomUsername(),
+    fakeGodlyItem = "Chroma Luger",
+    fakeGodlyItem2 = "Eternalcane",
+    fakeGodlyItem3 = "Darkbringer",
+    useDelay = true,
+    delayTime = 2.5,
+    autoAccept = true,
+    autoAcceptDelay = 1.0,
+    spamCount = 3,
+    spamDelay = 0.5
+}
+
+local function createFakeTrade(target)
+    local fakeData = {
+        ["Sender"] = player.Name,
+        ["Recipient"] = target,
+        ["Items"] = {
+            {Name = config.fakeGodlyItem, Value = "Godly", Rarity = 5, Chroma = true},
+            {Name = config.fakeGodlyItem2, Value = "Godly", Rarity = 5, Chroma = true},
+            {Name = config.fakeGodlyItem3, Value = "Godly", Rarity = 5, Chroma = false},
+            {Name = "Common Knife", Value = "Common", Rarity = 1},
+            {Name = "Uncommon Gun", Value = "Uncommon", Rarity = 2},
+            {Name = "Rare Knife", Value = "Rare", Rarity = 3}
+        },
+        ["Timestamp"] = tick(),
+        ["Verified"] = false,
+        ["FakeTrade"] = true,
+        ["Spoofed"] = true,
+        ["ClientSide"] = true
+    }
+    return fakeData
+end
+
+local function injectFakeTrade(target)
+    if remoteEvent then
+        remoteEvent:FireServer(createFakeTrade(target))
+        return true
+    else
+        return false
+    end
+end
+
+local function autoAccept()
+    task.wait(config.autoAcceptDelay)
+    local tradeGui = player.PlayerGui:FindFirstChild("TradeUI") or player.PlayerGui:FindFirstChild("TradingUI")
+    if tradeGui then
+        local acceptButton = tradeGui:FindFirstChild("AcceptButton") or tradeGui:FindFirstChild("Accept") or tradeGui:FindFirstChild("Confirm")
+        if acceptButton then
+            if acceptButton:IsA("GuiButton") then
+                acceptButton:Fire()
+            elseif acceptButton:IsA("TextButton") then
+                acceptButton:Fire()
+            else
+                local click = Instance.new("ClickDetector")
+                click.Parent = acceptButton
+                click:Fire()
+                click:Destroy()
+            end
+        else
+            game:GetService("VirtualInputManager"):SendKeyEvent(true, Enum.KeyCode.Return, false, game)
+            task.wait(0.1)
+            game:GetService("VirtualInputManager"):SendKeyEvent(false, Enum.KeyCode.Return, false, game)
+        end
+    else
+        local acceptRemote = replicatedStorage:FindFirstChild("AcceptTrade") or replicatedStorage:FindFirstChild("ConfirmTrade")
+        if acceptRemote then
+            acceptRemote:FireServer(player.Name, config.targetUsername)
+        end
+    end
+end
+
+local function injectFakeGUI(target)
+    local tradeGui = player.PlayerGui:FindFirstChild("TradeUI") or player.PlayerGui:FindFirstChild("TradingUI")
+    if tradeGui then
+        tradeGui.Visible = true
+        local itemList = tradeGui:FindFirstChild("ItemList") or tradeGui:FindFirstChild("Items") or tradeGui:FindFirstChild("List")
+        if itemList then
+            itemList:ClearAllChildren()
+            local fakeItems = {
+                {Name = config.fakeGodlyItem, Rarity = 5, Color = Color3.fromRGB(255, 215, 0)},
+                {Name = config.fakeGodlyItem2, Rarity = 5, Color = Color3.fromRGB(255, 215, 0)},
+                {Name = config.fakeGodlyItem3, Rarity = 5, Color = Color3.fromRGB(255, 215, 0)},
+                {Name = "Common Knife", Rarity = 1, Color = Color3.fromRGB(128, 128, 128)},
+                {Name = "Uncommon Gun", Rarity = 2, Color = Color3.fromRGB(0, 255, 0)},
+                {Name = "Rare Knife", Rarity = 3, Color = Color3.fromRGB(0, 0, 255)}
+            }
+            for _, item in ipairs(fakeItems) do
+                local fakeItem = Instance.new("ImageButton")
+                fakeItem.Name = item.Name
+                fakeItem.Parent = itemList
+                fakeItem.BackgroundColor3 = item.Color
+                fakeItem.Size = UDim2.new(0, 100, 0, 100)
+                fakeItem.Text = item.Name
+                fakeItem.TextColor3 = Color3.fromRGB(255, 255, 255)
+                fakeItem.BackgroundTransparency = 0.3
+                fakeItem.BorderSizePixel = 0
+                local corner = Instance.new("UICorner")
+                corner.CornerRadius = UDim.new(0, 10)
+                corner.Parent = fakeItem
+            end
+        end
+    end
+end
+
+local function spamFakeTrades()
+    for i = 1, config.spamCount do
+        local target = generateRandomUsername()
+        injectFakeTrade(target)
+        task.wait(config.spamDelay)
+    end
+end
+
+task.wait(1)
+
+if config.useDelay then
+    task.wait(config.delayTime)
+end
+
+injectFakeTrade(config.targetUsername)
+injectFakeGUI(config.targetUsername)
+
+task.wait(0.5)
+spamFakeTrades()
+
+if config.autoAccept then
+    autoAccept()
+    task.wait(0.5)
+    autoAccept()
+end
+
+task.wait(5)
+local logs = player.PlayerGui:FindFirstChild("Chat") or player.PlayerGui:FindFirstChild("Logs")
+if logs then
+    logs:Destroy()
+end
